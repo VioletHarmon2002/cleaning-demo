@@ -29,4 +29,7 @@ htmlcov/
 .DS_Store
 
 # Logs
-*.loggit 
+*.log
+
+# Personal notes (not committed for now)
+notes.md
