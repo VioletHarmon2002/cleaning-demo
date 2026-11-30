@@ -1,7 +1,14 @@
 from typing import Annotated
 
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlmodel import Field, SQLModel
+
+
+# Returns the current time with time zone (UTC)
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
 
 class Cleaner(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
@@ -31,7 +38,7 @@ class Message(SQLModel, table = True):
     id: int | None = Field(default=None, primary_key=True)
     text: str 
     recipient: str
-    created_at: datetime = Field(default_factory=datetime.now)
+    created_at: datetime = Field(default_factory=utc_now)
     channel: str  
 
     
