@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from app.routers import board, cleaners
+
 # creates all database tables 
 from app.database import create_db_and_tables
 
@@ -7,6 +9,8 @@ from app.database import create_db_and_tables
 import app.models  
 
 app = FastAPI()
+app.include_router(board.router)
+app.include_router(cleaners.router)
 
 # runs once when the server starts
 @app.on_event("startup")
