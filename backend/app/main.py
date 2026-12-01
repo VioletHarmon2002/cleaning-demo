@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-
+from pathlib import Path
 from app.routers import board, cleaners
 
 # creates all database tables 
@@ -8,9 +8,14 @@ from app.database import create_db_and_tables
 # import the models so SQLModel knows which tables exist
 import app.models  
 
+
 app = FastAPI()
 app.include_router(board.router)
 app.include_router(cleaners.router)
+
+# Serve the frontend folder (index.html, css, js) on http://localhost:8000
+FRONTEND_DIR = Path(__file__).parent.parent.parent / "frontend"
+app.frontend("/", directory=FRONTEND_DIR)
 
 # runs once when the server starts
 @app.on_event("startup")
@@ -18,6 +23,3 @@ def on_startup():
     create_db_and_tables()
 
 
-@app.get("/")
-def home():
-    return {"message": "CleanFlow API is running"}
