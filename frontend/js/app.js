@@ -31,16 +31,35 @@ function drawBoard(boardData) {
        if (cleaner.is_sick) {
         sickLabel = " SICK"
        }
-      board.innerHTML += `<div>${cleaner.name}${sickLabel} <button onclick="markSick(${cleaner.id})">Mark Sick </button></div>` // add a line to the page
+      // show the button only for cleaners who are not sick yet
+      let sickButton = "";
+      if (!cleaner.is_sick) {
+        sickButton = `<button class="btn" onclick="markSick(${cleaner.id})">Mark sick</button>`
+      }
+      board.innerHTML += `<div class="cleaner ${cleaner.is_sick ? "is-sick" : ""}">
+          <span class="cleaner-name">${cleaner.name}<span class="sick-label">${sickLabel}</span></span>
+          <span class="cleaner-area">${cleaner.area}</span>
+          ${sickButton}
+        </div>` // add a line to the page
 
       const myVisit = boardData.visits.filter(visit=> visit.cleaner_id === cleaner.id)
       for (const visit of myVisit) {
-        board.innerHTML += `<div>${visit.customer_name} · ${visit.area} ${formatTime(visit.start)} ${formatTime(visit.end)}</div>`;
+        board.innerHTML += `<div class="visit">
+            <strong>${visit.customer_name} · ${visit.area}</strong>
+            <span class="time">${formatTime(visit.start)}–${formatTime(visit.end)}</span>
+          </div>`;
       }
     }
     const noCleanerVisit = boardData.visits.filter(visit=> visit.cleaner_id === null)
+    if (noCleanerVisit.length > 0) {
+        board.innerHTML += `<h2 class="uncovered-title">⚠ No cleaner</h2>`;
+    }
     for (const visit of noCleanerVisit) {
-        board.innerHTML += `<div>No cleaner: ${visit.customer_name}· ${visit.area} ${formatTime(visit.start)} ${formatTime(visit.end)}<button onclick="findCandidates(${visit.id})">Find replacement</button></div>`;
+        board.innerHTML += `<div class="visit uncovered">
+            <strong>${visit.customer_name} · ${visit.area}</strong>
+            <span class="time">${formatTime(visit.start)}–${formatTime(visit.end)}</span>
+            <button class="btn btn-primary" onclick="findCandidates(${visit.id})">Find replacement</button>
+          </div>`;
     }
   }
 async function markSick(cleanerId) {
@@ -82,8 +101,27 @@ async function findCandidates(visitId) {
             throw new Error("Error")
        }
        const data = await response.json()
+
+       // nobody can take this visit
+       if (data.length === 0) {
+           candidatesPanel.innerHTML = `<h2>Replacements</h2><p class="hint">No available cleaners</p>`;
+           return;   // stop here
+       }
+
+       candidatesPanel.innerHTML = `<h2>Replacements</h2><p class="hint">Best first: knows customer → same area → fewest visits</p>`;
        for (const candidate of data) {
-        candidatesPanel.innerHTML += `<div>${candidate.name}: ${candidate.reasons.join(", ")} <button onclick="assignCleaner(${visitId}, ${candidate.id})">Assign</button></div>`;
+        // each reason becomes a small "tag"
+        let tags = "";
+        for (const reason of candidate.reasons) {
+            tags += `<span class="tag">${reason}</span>`;
+        }
+        candidatesPanel.innerHTML += `<div class="candidate">
+            <div class="candidate-top">
+              <strong>${candidate.name}</strong>
+              <button class="btn btn-primary" onclick="assignCleaner(${visitId}, ${candidate.id})">Assign</button>
+            </div>
+            <div>${tags}</div>
+          </div>`;
        }
        console.log(data)  
     } catch (e) {
@@ -125,9 +163,15 @@ async function getOutbox() {
     }
 }
 function drawOutbox(messages) {
-    outbox.innerHTML = ""
+    outbox.innerHTML = `<h2>Automatic messages</h2><p class="hint">Created after assigning · not really sent</p>`;
+    if (messages.length === 0) {
+        outbox.innerHTML += `<p class="hint">No messages yet</p>`;
+    }
     for (const message of messages) {
-        outbox.innerHTML += `<div>${formatTime(message.created_at)} · ${message.channel} → ${message.recipient}: ${message.text}</div>`;
+        outbox.innerHTML += `<div class="message">
+            <div class="message-meta">${formatTime(message.created_at)} · ${message.channel.toUpperCase()} → ${message.recipient}</div>
+            <div>${message.text}</div>
+          </div>`;
     }
 
 } 
