@@ -39,7 +39,7 @@ def create_demo_db():
         session.commit()
 
         
-        today = date.today()
+        today = datetime.now(HELSINKI).date()
         last_week = today - timedelta(days=7)
 
         visits = [

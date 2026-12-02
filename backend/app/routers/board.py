@@ -22,7 +22,7 @@ def get_board(session: Session = Depends(get_session)):
     all_visits = session.exec(select(Visit)).all()
 
     #  keep only today's visits -
-    today = date.today()
+    today = datetime.now(HELSINKI).date()
     today_visits = []
 
     for visit in all_visits:
