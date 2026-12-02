@@ -58,6 +58,22 @@ async function markSick(cleanerId) {
 
 }
 
+async function resetDemo() {
+    try {
+        const response = await fetch(`/api/demo/reset`, { method: "POST" }); // POST = action reset
+        if (!response.ok) {
+            throw new Error("Error")
+        }
+        getBoard()
+        getOutbox()
+        candidatesPanel.innerHTML = ""
+
+    } catch (e) {
+        console.log(e)
+        board.textContent = "Could not load data"
+    }
+}
+
 async function findCandidates(visitId) {
     candidatesPanel.innerHTML = "";
     try {

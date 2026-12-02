@@ -6,10 +6,15 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.models import Cleaner, Customer, Visit, Message
+from app.seed import create_demo_db 
 
 router = APIRouter(prefix="/api")
 HELSINKI = ZoneInfo("Europe/Helsinki")
 
+@router.post("/demo/reset")
+def reset_demo():
+    create_demo_db()
+    return {"status": "ok"}
 
 @router.get("/board")
 def get_board(session: Session = Depends(get_session)):
