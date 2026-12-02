@@ -1,4 +1,5 @@
 const board = document.getElementById("board");
+const candidatesPanel = document.getElementById("candidates");
 
 //loading the board 
 
@@ -37,7 +38,7 @@ function drawBoard(boardData) {
     }
     const noCleanerVisit = boardData.visits.filter(visit=> visit.cleaner_id === null)
     for (const visit of noCleanerVisit) {
-        board.innerHTML += `<div>No cleaner: ${visit.customer_name}· ${visit.area} ${formatTime(visit.start)} ${formatTime(visit.end)}</div>`;
+        board.innerHTML += `<div>No cleaner: ${visit.customer_name}· ${visit.area} ${formatTime(visit.start)} ${formatTime(visit.end)}<button onclick="findCandidates(${visit.id})">Find replacement</button></div>`;
     }
   }
 async function markSick(cleanerId) {
@@ -53,8 +54,39 @@ async function markSick(cleanerId) {
         board.textContent = "Could not load data"
     }
 
-}  
+}
 
+async function findCandidates(visitId) {
+    candidatesPanel.innerHTML = "";
+    try {
+        const response = await fetch (`/api/visits/${visitId}/candidates`, {method: "GET"});
+        if (!response.ok) {
+            throw new Error("Error")
+       }
+       const data = await response.json()
+       for (const candidate of data) {
+        candidatesPanel.innerHTML += `<div>${candidate.name}: ${candidate.reasons.join(", ")} <button onclick="assignCleaner(${visitId}, ${candidate.id})">Assign</button></div>`;
+       }
+       console.log(data)  
+    } catch (e) {
+        console.log(e)
+    }
+}
+async function assignCleaner(visit_id, cleaner_id) {
+    try {
+        const response = await fetch(`/api/visits/${visit_id}/assign/${cleaner_id}`, { method: "POST" }); // POST = action "choose candidate"
+        if (!response.ok) {
+            throw new Error("Error")
+        }
+        const data = await response.json()
+        getBoard()
+        candidatesPanel.innerHTML = ""
+    } catch (e) {
+        console.log(e)
+        board.textContent = "Could not load data"
+    }
+
+}
 function formatTime(isoText) {
     return new Date(isoText).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
   }
