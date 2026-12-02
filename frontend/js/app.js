@@ -1,5 +1,6 @@
 const board = document.getElementById("board");
 const candidatesPanel = document.getElementById("candidates");
+const outbox = document.getElementById("outbox");
 
 //loading the board 
 
@@ -19,6 +20,7 @@ async function getBoard() {
     }
 }
 getBoard()
+getOutbox()   // load messages when the page opens
 
 function drawBoard(boardData) {
     board.innerHTML = "";                              // clear Loading
@@ -80,6 +82,7 @@ async function assignCleaner(visit_id, cleaner_id) {
         }
         const data = await response.json()
         getBoard()
+        getOutbox()   // new messages were created
         candidatesPanel.innerHTML = ""
     } catch (e) {
         console.log(e)
@@ -90,3 +93,25 @@ async function assignCleaner(visit_id, cleaner_id) {
 function formatTime(isoText) {
     return new Date(isoText).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
   }
+
+// load messages from the server
+async function getOutbox() {
+    try {
+        const response = await fetch("/api/outbox");
+        if (!response.ok) {
+            throw new Error("Error")
+        }
+        const data = await response.json()
+        drawOutbox(data)   // draw messages on the page
+    } catch (e) {
+        console.log(e)
+        outbox.textContent = "Could not load messages"
+    }
+}
+function drawOutbox(messages) {
+    outbox.innerHTML = ""
+    for (const message of messages) {
+        outbox.innerHTML += `<div>${formatTime(message.created_at)} · ${message.channel} → ${message.recipient}: ${message.text}</div>`;
+    }
+
+} 
